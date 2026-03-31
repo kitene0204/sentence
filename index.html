@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>문장 완성 검사 (SCT)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f0f4f8;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 650px;
+            padding: 40px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        p {
+            text-align: center;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        /* 공통 버튼 스타일 */
+        button {
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.3s, transform 0.1s;
+            margin-top: 20px;
+        }
+
+        button:hover {
+            background-color: #357abd;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        /* 페이지 1: 인트로 */
+        #page-intro {
+            display: block;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+            font-family: 'Noto Sans KR', sans-serif;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: #4a90e2;
+            outline: none;
+        }
+
+        /* 페이지 2: 테스트 화면 */
+        #page-test {
+            display: none;
+        }
+
+        .greeting {
+            font-size: 18px;
+            color: #4a90e2;
+            font-weight: 500;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f4f8;
+        }
+
+        .question-item {
+            margin-bottom: 30px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .question-text {
+            font-weight: 500;
+            margin-bottom: 10px;
+            color: #2c3e50;
+            font-size: 16px;
+        }
+
+        .answer-input {
+            border: none;
+            border-bottom: 2px solid #e1e8ed;
+            border-radius: 0;
+            padding: 10px 5px;
+            font-size: 16px;
+            background-color: transparent;
+            transition: border-color 0.3s, background-color 0.3s;
+        }
+
+        .answer-input:focus {
+            border-bottom-color: #4a90e2;
+            background-color: #f8fbff;
+        }
+
+        /* 페이지 3: 완료 화면 */
+        #page-complete {
+            display: none;
+            text-align: center;
+        }
+
+        .check-icon {
+            font-size: 60px;
+            color: #2ecc71;
+            margin-bottom: 20px;
+        }
+
+        /* 모바일 대응 */
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- 1. 시작 페이지 (이름 입력) -->
+        <div id="page-intro">
+            <h1>문장 완성 검사</h1>
+            <p>다음에 제시되는 미완성 문장을 읽고,<br>가장 먼저 떠오르는 생각이나 느낌을 적어 문장을 완성해 주세요.<br>정답이나 오답은 없으니 솔직하게 적어주시면 됩니다.</p>
+            
+            <div class="input-group">
+                <input type="text" id="userName" placeholder="자신의 이름을 입력하세요" onkeypress="handleEnter(event)">
+            </div>
+            
+            <button onclick="startTest()">시작하기</button>
+        </div>
+
+        <!-- 2. 검사 페이지 -->
+        <div id="page-test">
+            <h1>문장 완성 검사</h1>
+            <p class="greeting" id="greetingMessage"></p>
+            
+            <div id="questions-container">
+                <!-- 자바스크립트로 질문 목록이 여기에 생성됩니다 -->
+            </div>
+
+            <button onclick="submitTest()">제출하기</button>
+        </div>
+
+        <!-- 3. 완료 페이지 -->
+        <div id="page-complete">
+            <div class="check-icon">✓</div>
+            <h1>검사 완료</h1>
+            <p id="completeMessage">수고하셨습니다!<br>솔직하게 답변해 주셔서 감사합니다.</p>
+            <button onclick="location.reload()" style="background-color: #95a5a6;">처음으로 돌아가기</button>
+        </div>
+
+    </div>
+
+    <script>
+        // 질문 목록
+        const questions = [
+            "내가 원하는 것은",
+            "내가 어렸을 때는",
+            "내가 싫어하는 것은",
+            "내가 좋아하는 것은",
+            "나를 가장 기분 나쁘게 하는 것은",
+            "내가 행복해지려면",
+            "내가 제일 두려워하는 것은",
+            "내가 가장 후회하는 것(일)은",
+            "내가 살아야 하는 이유는",
+            "나를 가장 괴롭히는 것은",
+            "나의 매력은",
+            "나의 성격은",
+            "나의 부모님은",
+            "나의 형제(자매)는",
+            "나의 부모님은 나를",
+            "나의 형제(자매)는 나를",
+            "나의 친구들은 나를",
+            "나의 가정환경은",
+            "집에서 기대하는 것은",
+            "우리 학교에서는 나를",
+            "여러분이 나의 진짜 모습을 아신다면"
+        ];
+
+        let currentUserName = "";
+
+        // 엔터키 입력 처리
+        function handleEnter(event) {
+            if (event.key === 'Enter') {
+                startTest();
+            }
+        }
+
+        // 검사 시작 (이름 확인 후 화면 전환)
+        function startTest() {
+            const nameInput = document.getElementById('userName').value.trim();
+            
+            if (nameInput === "") {
+                alert("이름을 입력해주세요.");
+                document.getElementById('userName').focus();
+                return;
+            }
+            
+            currentUserName = nameInput;
+            
+            // 화면 전환
+            document.getElementById('page-intro').style.display = 'none';
+            document.getElementById('page-test').style.display = 'block';
+            
+            // 환영 메시지 업데이트
+            document.getElementById('greetingMessage').innerHTML = `<b>${currentUserName}</b> 님, 자유롭게 문장을 완성해 주세요.`;
+
+            // 질문 렌더링
+            renderQuestions();
+            
+            // 첫 번째 입력창에 포커스
+            setTimeout(() => {
+                document.getElementById('q0').focus();
+            }, 100);
+        }
+
+        // 질문 목록 생성
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = ''; // 기존 내용 초기화
+
+            questions.forEach((q, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'question-item';
+                
+                const label = document.createElement('label');
+                label.className = 'question-text';
+                label.innerText = `${index + 1}. ${q} ...`;
+                label.setAttribute('for', `q${index}`);
+
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'answer-input';
+                input.id = `q${index}`;
+                input.placeholder = "답변을 입력하세요";
+
+                // 엔터키 누르면 다음 입력창으로 이동
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault(); // 기본 폼 제출 방지
+                        const nextInput = document.getElementById(`q${index + 1}`);
+                        if (nextInput) {
+                            nextInput.focus();
+                        } else {
+                            // 마지막 질문에서 엔터 누르면 제출
+                            submitTest();
+                        }
+                    }
+                });
+
+                itemDiv.appendChild(label);
+                itemDiv.appendChild(input);
+                container.appendChild(itemDiv);
+            });
+        }
+
+        // 구글 앱스 스크립트 웹앱 URL (여기에 발급받은 URL을 붙여넣으세요)
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbyGEjRA-htpGefPIQSEwUbpES05R2A1TXU0stXOw5_wI06GBkCuRr3kqR-VmRDEGxB9/exec';
+
+        // 제출 처리
+        function submitTest() {
+            const answers = [];
+            let emptyCount = 0;
+            let firstEmptyId = null;
+
+            // 데이터 수집 및 빈칸 검사
+            questions.forEach((q, index) => {
+                const answerInput = document.getElementById(`q${index}`);
+                const answerValue = answerInput.value.trim();
+                
+                if (answerValue === "") {
+                    emptyCount++;
+                    if (!firstEmptyId) firstEmptyId = `q${index}`;
+                }
+                
+                answers.push({
+                    number: index + 1,
+                    question: q,
+                    answer: answerValue
+                });
+            });
+
+            // 빈칸이 있을 경우 확인
+            if (emptyCount > 0) {
+                const isConfirm = confirm(`아직 작성하지 않은 문장이 ${emptyCount}개 있습니다.\n이대로 제출하시겠습니까?`);
+                if (!isConfirm) {
+                    // 첫 번째 빈칸으로 포커스 이동
+                    document.getElementById(firstEmptyId).focus();
+                    return;
+                }
+            }
+
+            // 제출 버튼 상태 변경 (제출 중 표시 및 중복 클릭 방지)
+            const submitBtn = document.querySelector('#page-test button');
+            const originalBtnText = submitBtn.innerText;
+            submitBtn.innerText = '제출 중... (잠시만 기다려주세요)';
+            submitBtn.disabled = true;
+
+            // 구글 시트로 보낼 데이터 가공
+            const answerTexts = answers.map(a => a.answer);
+            const payload = {
+                userName: currentUserName,
+                answers: answerTexts
+            };
+
+            // 구글 앱스 스크립트로 데이터 전송
+            fetch(scriptURL, {
+                method: 'POST',
+                headers: {
+                    // CORS 프리플라이트(Preflight) 에러를 방지하기 위해 text/plain 사용
+                    'Content-Type': 'text/plain;charset=utf-8', 
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.result === 'success') {
+                    // 완료 화면으로 전환
+                    document.getElementById('page-test').style.display = 'none';
+                    document.getElementById('page-complete').style.display = 'block';
+                    document.getElementById('completeMessage').innerHTML = `<b>${currentUserName}</b> 님, 수고하셨습니다!<br>검사가 성공적으로 완료되었습니다.`;
+                    
+                    // 화면 맨 위로 스크롤
+                    window.scrollTo(0, 0);
+                } else {
+                    throw new Error('서버 응답 오류');
+                }
+            })
+            .catch(error => {
+                console.error('Error!', error.message);
+                alert('제출 중 오류가 발생했습니다. 인터넷 연결을 확인하거나 잠시 후 다시 시도해주세요.');
+                submitBtn.innerText = originalBtnText;
+                submitBtn.disabled = false;
+            });
+        }
+    </script>
+</body>
+</html>
